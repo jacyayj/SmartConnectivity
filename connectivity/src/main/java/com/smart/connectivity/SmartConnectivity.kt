@@ -15,7 +15,7 @@ import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 【第二步：核心分发引擎】
+ * 【核心分发引擎】
  * 职责：负责全局网络状态的管理、反射缓存、以及向各个组件分发事件。
  */
 object SmartConnectivity {
