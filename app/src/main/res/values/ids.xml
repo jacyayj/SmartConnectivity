@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 为 Fragment 容器定义一个正式的资源 ID -->
+    <item name="fragment_container_view" type="id" />
+</resources>
