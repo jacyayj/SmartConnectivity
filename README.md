@@ -1,4 +1,4 @@
-# SmartConnectivity
+# SmartConnectivity[![](https://jitpack.io/v/jacyayj/SmartConnectivity.svg)](https://jitpack.io/#jacyayj/SmartConnectivity)
 
 SmartConnectivity 是一款针对 Android 平台设计的**全自动化、零侵入式**网络监听库。它利用 `AppComponentFactory` 黑科技实现了无需在 `Application` 或 `Activity` 中编写任何初始化代码，仅通过注解即可精准感应网络状态变化。
 
