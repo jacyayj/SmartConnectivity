@@ -24,12 +24,53 @@ SmartConnectivity 是一款针对 Android 平台设计的**全自动化、零侵
 ## 📦 安装配置
 
 ### 1. 添加依赖
-在 `build.gradle` 中引用（请确保已添加 `androidx.lifecycle` 相关依赖）：
+
+首先，在项目根目录的 `settings.gradle.kts` 或 `build.gradle` 中添加 JitPack 仓库：
 ```kotlin
-implementation(project(":connectivity"))
+repositories {
+    maven { url = uri("https://jitpack.io") }
+}
 ```
 
-### 2. 配置 Manifest (关键)
+接着，在 App 模块的 `build.gradle.kts` 中添加依赖：
+```kotlin
+dependencies {
+    implementation("com.github.jacyayj:SmartConnectivity:1.0.0")
+}
+```
+
+### 2. 配置 混淆规则 (重要)
+
+由于本库使用反射调用注解方法，**必须**在 `proguard-rules.pro` 中添加以下规则，否则在 Release 版本中功能将失效：
+
+```proguard
+# 1. 保持 Factory 类不被混淆（系统通过字符串反射实例化需要）
+-keep class com.smart.connectivity.ConnectivityComponentFactory { *; }
+
+# 2. 保持所有网络感应相关的注解类
+-keepattributes *Annotation*
+-keep class com.smart.connectivity.SmartNetworkObserver
+-keep class com.smart.connectivity.OnWifi
+-keep class com.smart.connectivity.OnMobile
+-keep class com.smart.connectivity.OnLost
+-keep class com.smart.connectivity.OnAvailable
+-keep class com.smart.connectivity.OnWeak
+-keep class com.smart.connectivity.OnInternetValidation
+-keep class com.smart.connectivity.OnNetworkChanged
+
+# 3. 保持使用了注解的类及其方法（反射分发需要）
+-keep @com.smart.connectivity.SmartNetworkObserver class * {
+    @com.smart.connectivity.OnAvailable <methods>;
+    @com.smart.connectivity.OnWifi <methods>;
+    @com.smart.connectivity.OnMobile <methods>;
+    @com.smart.connectivity.OnLost <methods>;
+    @com.smart.connectivity.OnNetworkChanged <methods>;
+    @com.smart.connectivity.OnWeak <methods>;
+    @com.smart.connectivity.OnInternetValidation <methods>;
+}
+```
+
+### 3. 配置 Manifest (关键)
 在 `AndroidManifest.xml` 的 `application` 标签中指定 Factory：
 ```xml
 <application
@@ -39,7 +80,7 @@ implementation(project(":connectivity"))
     <!-- 权限声明 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" /> <!-- 用于精准识别 4G/5G -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 </application>
 ```
 
@@ -115,9 +156,9 @@ class MainActivity : FragmentActivity() {
 
 ## ⚠️ 注意事项
 
-1. **混淆配置**：库内部已通过 `@Keep` 标记注解类，但如果开启了严苛混淆，请确保不要混淆被注解的方法。
-2. **Factory 冲突**：如果项目中其他第三方库也使用了 `appComponentFactory`，可能会导致合并冲突。建议手动创建一个 Factory 并继承本库的 Factory。
-3. **权限处理**：在 Android 10+ 上，识别具体的 4G/5G 制式需要 `READ_PHONE_STATE` 运行时权限，若无权限则统一显示为 `"Mobile"`。
+1. **混淆配置**：请务必按照上述“混淆规则”配置项目，否则反射分发将失效。
+2. **Factory 冲突**：如果项目中其他第三方库也使用了 `appComponentFactory`，请通过 `tools:replace` 明确指定使用本库的 Factory。
+3. **权限处理**：在 Android 10+ 上，识别具体的 4G/5G 制式需要 `READ_PHONE_STATE` 运行时权限，若无权限则自动降级显示。
 4. **Service 适配**：Service 必须继承自 `LifecycleService` 才能实现自动绑定。
 
 ---

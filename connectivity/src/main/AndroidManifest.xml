@@ -6,8 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <application
-        tools:replace="android:appComponentFactory"
-        android:appComponentFactory=".ConnectivityComponentFactory">
+        tools:node="replace"
+        android:appComponentFactory="com.smart.connectivity.ConnectivityComponentFactory">
     </application>
 
 </manifest>
