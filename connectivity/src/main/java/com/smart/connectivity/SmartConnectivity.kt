@@ -61,7 +61,7 @@ object SmartConnectivity {
         // 将底层数据源冷流转为全局热流
         _status = obs.status.stateIn(
             scope = scope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.Lazily,
             initialValue = NetworkStatus.Idle
         )
         

@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.Service
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.core.app.CoreComponentFactory
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -76,14 +77,19 @@ class ConnectivityComponentFactory : CoreComponentFactory() {
         // 定义处理函数，避免代码重复
         val checkAndBind = { f: Fragment ->
             if (f.javaClass.isAnnotationPresent(SmartNetworkObserver::class.java)) {
-                SmartConnectivity.bindInternal(f, f.lifecycleScope)
+                SmartConnectivity.bindInternal(f, f.viewLifecycleOwner.lifecycleScope)
             }
         }
 
         // 1. 注册监听器：处理后续动态创建或切换出来的 Fragment
         fm.registerFragmentLifecycleCallbacks(
             object : FragmentManager.FragmentLifecycleCallbacks() {
-                override fun onFragmentCreated(fm: FragmentManager, f: Fragment, s: Bundle?) {
+                override fun onFragmentViewCreated(
+                    fm: FragmentManager,
+                    f: Fragment,
+                    v: View,
+                    savedInstanceState: Bundle?
+                ) {
                     checkAndBind(f)
                 }
             }, true
@@ -100,8 +106,10 @@ class ConnectivityComponentFactory : CoreComponentFactory() {
     private fun scanExistingFragments(fm: FragmentManager, action: (Fragment) -> Unit) {
         fm.fragments.forEach { fragment ->
             if (fragment != null) {
-                action(fragment)
-                // 递归检查子 FragmentManager（这步对 Navigation 嵌套至关重要）
+                if (fragment.view != null) {
+                    action(fragment)
+                }
+                // 递归检查子 FragmentManager（这步对 Navigation 嵌套至关重要）                action(fragment)
                 if (fragment.isAdded) {
                     scanExistingFragments(fragment.childFragmentManager, action)
                 }
